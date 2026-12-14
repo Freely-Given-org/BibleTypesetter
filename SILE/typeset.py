@@ -32,6 +32,19 @@ PARAGRAPH = {"p", "m", "nb", "pi", "pi1", "pi2", "q1", "q2", "q3", "li1", "li2",
 INTRO = {"is1", "is2", "ip", "iot", "io1", "io2", "im", "ili1"}
 
 
+def newest_nix_sile(store=Path("/nix/store")):
+    """Return the highest-versioned cached Nix SILE build, or None if there is no single newest one.
+
+    A flake build may be in the store without a profile or PATH entry."""
+    builds = {}
+    for executable in store.glob("*-sile-*/bin/sile"):
+        match = re.search(r"-sile-(\d+(?:\.\d+)*)", executable.parent.parent.name)
+        if match:
+            builds.setdefault(tuple(map(int, match[1].split("."))), []).append(executable)
+    newest = builds.get(max(builds, default=None))
+    return str(newest[0]) if newest and len(newest) == 1 else None
+
+
 def paper_size(value):
     """Accept named stock or width x height, with shared or individual units."""
     value = value.strip().lower()
@@ -614,10 +627,7 @@ def main():
         parser.error("output filename must end in .pdf")
     executable = shutil.which(args.sile or "sile")
     if not executable and not args.sile:
-        # A cached Nix flake may be installed without a profile or PATH entry.
-        cached = list(Path("/nix/store").glob("*-sile-*/bin/sile"))
-        if len(cached) == 1:
-            executable = str(cached[0])
+        executable = newest_nix_sile()
     if not executable and not args.prepare_only:
         parser.exit(1, "SILE executable unavailable. Set --sile or SILE_BIN.\n")
     executable = str(Path(executable).absolute()) if executable else None

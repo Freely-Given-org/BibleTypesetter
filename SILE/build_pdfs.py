@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE.parent))
 from oet_books import select_books, source_path
 from oet_publication import PREPROCESSOR_VERSION, default_pdf_filename, pdf_pages, require_poppler
 from publication_config import load_profile, profile_arguments
-from SILE.typeset import clean, inline, mapping_engine, paper_size
+from SILE.typeset import clean, inline, mapping_engine, newest_nix_sile, paper_size
 from SILE.download_page import download_page
 import xml.etree.ElementTree as ET
 
@@ -132,9 +132,7 @@ def current(record, fingerprint, path):
 def renderer_executable(value=None):
     executable = shutil.which(value or os.environ.get('SILE_BIN', 'sile'))
     if not executable and not value and not os.environ.get('SILE_BIN'):
-        cached = list(Path('/nix/store').glob('*-sile-*/bin/sile'))
-        if len(cached) == 1:
-            executable = str(cached[0])
+        executable = newest_nix_sile()
     if not executable:
         raise ValueError('SILE executable unavailable; use --sile or SILE_BIN')
     return str(Path(executable).resolve())

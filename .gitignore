@@ -7,3 +7,6 @@ font-cache/
 # SILE artifacts and build products
 *.toc
 *.ref
+
+# Project-local LuaRocks tree (Resilient for SILE.Resilient/)
+lua_modules/

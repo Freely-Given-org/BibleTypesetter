@@ -15,7 +15,7 @@ another publication profile (`--layout-settings` remains an alias).
 Set `page_numbers = "centred"` to centre folios.
 See [publication profiles and logo settings](../README.md#publication-profiles).
 
-Use Python 3.11 or newer, SILE 0.15 with its HarfBuzz and libtexpdf backend, and the **Gentium Plus**, **Lato**, **DejaVu Sans** and **Ezra SIL** fonts. Ezra SIL preserves Hebrew in translator notes. The proof was built with SILE 0.15.12. OT/Acts pairing additionally uses BibleOrgSys's verse mappings.
+Use Python 3.11 or newer, SILE 0.15 with its HarfBuzz and libtexpdf backend, and the **Gentium Plus**, **Lato**, **DejaVu Sans** and **Ezra SIL** fonts. Ezra SIL preserves Hebrew in translator notes. The proof was built with SILE 0.15.13 (`d079569`). OT/Acts pairing additionally uses BibleOrgSys's verse mappings.
 
 From the BibleTypesetter repository root, with the OET repository checked out alongside it, run
 
@@ -42,7 +42,7 @@ python3 SILE/typeset.py ALL --book-order traditional --version OET-LV --paper-si
 python3 SILE/typeset.py DC --prepare-only --build-dir /tmp/sile-dc-inputs
 ```
 
-Use `--sile /path/to/bin/sile` or set `SILE_BIN` to choose a built executable. The driver otherwise uses `sile` on PATH, then a unique locally cached Nix SILE build if available. For installation options, see the [SILE project](https://github.com/sile-typesetter/sile#readme).
+Use `--sile /path/to/bin/sile` or set `SILE_BIN` to choose a built executable. The driver otherwise uses `sile` on PATH, then the newest locally cached Nix SILE build (by version) if available. For installation options, see the [SILE project](https://github.com/sile-typesetter/sile#readme).
 
 ## Print or screen
 

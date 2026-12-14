@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from typeset import paired_book, paper_size, read_edition
+from typeset import newest_nix_sile, paired_book, paper_size, read_edition
 
 
 class PaperSizeTests(unittest.TestCase):
@@ -95,6 +95,26 @@ class VersionTests(unittest.TestCase):
         self.write_source("LV", "\\v 2 Literal_text.")
         with self.assertRaisesRegex(ValueError, "verse coverage differs"):
             paired_book(self.root, "MRK")
+
+
+class NixSileTests(unittest.TestCase):
+    def store(self, *names):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        for name in names:
+            executable = Path(directory.name, name, "bin", "sile")
+            executable.parent.mkdir(parents=True)
+            executable.touch()
+        return Path(directory.name)
+
+    def test_newest_version_wins(self):
+        store = self.store("a-sile-0.15.9-abc-flake", "b-sile-0.15.13-d079569-flake",
+                           "c-sile-0.15.12-0938a45-flake")
+        self.assertTrue(newest_nix_sile(store).endswith("b-sile-0.15.13-d079569-flake/bin/sile"))
+
+    def test_ambiguous_or_missing(self):
+        self.assertIsNone(newest_nix_sile(self.store("a-sile-0.15.13-x-flake", "b-sile-0.15.13-y-flake")))
+        self.assertIsNone(newest_nix_sile(self.store()))
 
 
 if __name__ == "__main__":

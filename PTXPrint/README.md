@@ -201,9 +201,9 @@ inserted blank verso). Some unusual poetry and intro layouts
 need additional visual review. `check_publication.py` separately checks the
 whole collection's ordering, index targets and complete FRT preface.
 
-Tested with the PTXPrint 3.1.5 source checkout at `f7a9f7bac` and XeTeX
-0.999997 / TeX Live 2025. The Ruth proof has 12 B5 pages, compared with
-11 in SILE. This implementation
+Tested with the PTXPrint 3.1.13 source checkout at `c4b0703cd` and XeTeX
+0.999997 / TeX Live 2025. The Ruth proof has 11 B5 pages, compared with
+10 in SILE. This implementation
 uses native Bible layout machinery plus a small TeX adjustment; the SILE
 prototype uses a custom Lua compositor. Neither needs a new Rust component.
 

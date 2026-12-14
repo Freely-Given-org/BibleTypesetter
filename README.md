@@ -7,7 +7,7 @@ Comparing [SILE](https://sile-typesetter.org/) and
 
 [Ruth with PTXPrint: print](PTXPrint/OET-RUT.B5.print.pdf) · [screen](PTXPrint/OET-RUT.B5.screen.pdf) · [Build the PTXPrint edition](PTXPrint/README.md)
 
-The ISO B5 Ruth proofs have 11 pages in SILE and 12 in PTXPrint.
+The ISO B5 Ruth proofs have 10 pages in SILE and 11 in PTXPrint.
 
 ## Publication profiles
 
