@@ -90,8 +90,9 @@ are width × height; units may be shared or supplied for each dimension, for
 example `"210mm x 297mm"`. Names are case-insensitive. The default version is
 `OET`, with RV in the wider outside column and LV in the narrower inside
 column (53:47). RV uses 10.4 pt type on 12.5 pt leading, while LV uses
-9.4 pt type on 11.25 pt leading. Section starts remain aligned; LV register
-matching is approximate. `OET-RV` has a full-width introduction followed by
+9.4 pt type on 11.25 pt leading. Section starts remain aligned, moving down
+to the next RV grid line so RV keeps its page grid; LV register matching is
+approximate. `OET-RV` has a full-width introduction followed by
 two-column scripture; `OET-LV` retains one full-width column. Both load only
 their own source. Default output names
 are `VERSION-BOOKS.SIZE.print.pdf`, for example `OET-NT-oet.B5.print.pdf`,
@@ -211,12 +212,12 @@ Full Mark source/layout audits passed for these proofs:
 
 | Edition | Paper | Pages |
 | --- | --- | ---: |
-| OET | B5 | 55 |
-| OET | A4 | 38 |
-| OET | Letter | 40 |
-| OET | 160 × 240 mm | 66 |
-| OET | 6 × 9 inches | 73 |
-| OET-RV | B5 | 32 |
+| OET | B5 | 54 |
+| OET | A4 | 36 |
+| OET | Letter | 39 |
+| OET | 160 × 240 mm | 63 |
+| OET | 6 × 9 inches | 69 |
+| OET-RV | B5 | 33 |
 | OET-RV | Letter | 24 |
 | OET-LV | B5 | 21 |
 

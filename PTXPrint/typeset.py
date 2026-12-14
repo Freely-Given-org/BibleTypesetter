@@ -372,6 +372,10 @@ def prepare(directory, books, size, version, publication=None, start_page=1):
                   f"\\def\\LineSpacingFactorR{{{spacing['lv'] / 12:.9f}}}",
                   f'\\def\\DiglotLFraction{{{primary_width}}}',
                   f'\\def\\DiglotRFraction{{{1 - primary_width}}}']
+        if spacing['rv'] != spacing['lv']:
+            # Synchronised starts move down to the next RV grid line, so the
+            # reading column keeps its page grid beside tighter LV leading.
+            setup.append(r'\def\diglotjointtype{oetgrid}')
         if layout is not None and layout.get('primary-column') == 'outside':
             setup += [r'\diglotInnerOutertrue', r'\diglotSwaptrue']
     setup += [r'\newlanguage\OETNoHyphenLanguage', r'\lefthyphenmin=2', r'\righthyphenmin=3']

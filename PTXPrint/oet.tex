@@ -179,6 +179,27 @@
     \interlinepenalties=\@parshapelines\space\OETPenalties\relax
   \fi}
 
+% Diglot joints normally start the next chunk one line below the lower
+% column, by that column's own leading. With tighter LV leading this pushes
+% RV off its page grid. Native gridone is unusable (\@maxb@seline is never
+% set), so run the normal joint and then round the next RV baseline down the
+% page to a whole number of RV lines below RV's last baseline. A chunk with no
+% RV text (e.g. LV continued at a page top) measures from the chunk top, which
+% is on the RV grid: chunks place their first line one RV line below it.
+\newdimen\OETGridGap
+\def\@do@jointcalc@simplecols@oetgrid#1{%
+  \@do@jointcalc@simplecols@normal{#1}%
+  \x@\ifx\csname #1Lht\endcsname\relax\else\ifdim\@maxht>0pt
+    % Gap from RV's last baseline to the next joint baseline, as normal sets it.
+    \OETGridGap=\dimexpr\@maxht+\@maxb@seline+\thisjointDelta-\csname #1Lht\endcsname\relax
+    \dimen3=\OETGridGap \dimen0=\b@selineskipL
+    \divide\dimen3 by \dimen0 \multiply\dimen3 by \dimen0
+    \advance\OETGridGap by -\dimen3 % remainder past the last whole RV line
+    \ifdim\OETGridGap>0.1pt
+      \advance\thisjointDelta by \dimexpr\dimen0-\OETGridGap\relax
+      \trace{d}{oetgrid: next RV baseline moved down \the\dimexpr\dimen0-\OETGridGap\relax}%
+    \fi
+  \fi\fi}
 \let\OETSetPageContents\@@setppagecontents@simplecols
 \def\@@setppagecontents@simplecols{%
   \OETSetPageContents
