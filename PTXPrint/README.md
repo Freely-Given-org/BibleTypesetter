@@ -49,7 +49,7 @@ its copyright/licence verso, a contents index containing actual book page
 numbers, and the RV preface from FRT. Contents and preface start on right-hand
 pages. Add `--start-books-on-odd-pages` for right-hand starts for every book
 too (off by default). See [shared collection options](../README.md#collections-and-book-order)
-for membership, aliases, chapter-level DC pairing and BibleOrgSys verse mappings.
+for membership, chapter-level DC pairing and BibleOrgSys verse mappings.
 
 ```sh
 python3 PTXPrint/typeset.py NT --book-order oet --build-dir /tmp/ptx-nt -o OET-NT.pdf

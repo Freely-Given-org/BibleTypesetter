@@ -57,7 +57,7 @@ def catalogue(profile, version):
     for code in selections['ALL'].codes:
         paths = []
         for side in sides:
-            path = source_path(profile.source_root, side, code, selections['ALL'].aliases,
+            path = source_path(profile.source_root, side, code,
                                required=code not in selections['ALL'].dc, profile=profile)
             if path is None:
                 continue
@@ -84,7 +84,7 @@ def catalogue(profile, version):
         preface = profile.data.get('preface', {})
         if preface:
             paths.append(source_path(profile.source_root, preface.get('source_side', 'rv'),
-                                     preface['code'], chosen.aliases, profile=profile))
+                                     preface['code'], profile=profile))
         targets.append(Target(group, labels.get(group, chosen.title), group, chosen, paths))
     for code in selections['ALL'].codes:
         group = next(g for g in groups if g != 'ALL' and code in selections[g].codes)

@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from SILE import build_pdfs as batch
-from SILE.download_page import download_page
+from SILE.download_page import download_page, version_bar
 from publication_config import load_profile
 
 
@@ -18,7 +18,7 @@ class BatchTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def test_catalogue_includes_every_book_once_and_uses_aliases(self):
+    def test_catalogue_includes_every_book_once_with_bos_codes(self):
         profile = load_profile(Path(__file__).parent / 'settings.toml')
         targets = batch.catalogue(profile, profile.version)
         by_key = {t.key: t for t in targets}
@@ -28,7 +28,7 @@ class BatchTests(unittest.TestCase):
         self.assertEqual({t.key for t in targets if not t.selection.collection}, set(by_key['ALL'].selection.codes))
         self.assertEqual(by_key['LAO'].group, 'DC')
         self.assertIn('other', by_key['DC'].selection.title)
-        self.assertTrue(any(p.name == 'OET-RV_ES2.ESFM' for p in by_key['LES'].sources))
+        self.assertTrue(any(p.name == 'OET-RV_LES.ESFM' for p in by_key['LES'].sources))
         self.assertTrue(any(p.name == 'OET-RV_FRT.ESFM' for p in by_key['NT'].sources))
         self.assertFalse(any(p.name == 'OET-RV_FRT.ESFM' for p in by_key['RUT'].sources))
 
@@ -94,6 +94,27 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(set(affected), {'RUT', 'OT', 'ALL'})
         affected = [t.key for t in targets if any(p.name == 'OET-LV_LAO.ESFM' for p in t.sources)]
         self.assertEqual(set(affected), {'LAO', 'DC', 'ALL'})
+
+    def test_version_bar_preserves_site_styles_and_resolves_links(self):
+        source = self.root / 'site.htm'
+        source.write_text('<p>Do not include this</p><div class="header"><p class="wrkLst">'
+                          '<b>OET</b> &amp; <small><a title="Readers &amp; notes" '
+                          'href="../OET-RV/byDoc/?a=1&amp;b=2">RV</a></small> '
+                          '<a href="https://example.org/">External</a></p></div><p>Nor this</p>')
+        settings = {'version_bar': {'source_file': str(source),
+                                   'source_url': 'https://example.org/OBD/OET/index.htm'}}
+        bar = version_bar(settings)
+        self.assertIn('class="header" aria-label="Bible versions"', bar)
+        self.assertIn('<p class="wrkLst"><b>OET</b> &amp; <small>', bar)
+        self.assertIn('href="https://example.org/OBD/OET-RV/byDoc/?a=1&amp;b=2"', bar)
+        self.assertIn('title="Readers &amp; notes"', bar)
+        self.assertIn('href="https://example.org/"', bar)
+        self.assertNotIn('Do not include', bar)
+        self.assertNotIn('Nor this', bar)
+        source.write_text('<p class="wrkLst">incomplete')
+        with self.assertRaisesRegex(ValueError, 'No complete version bar'):
+            version_bar(settings)
+        self.assertEqual(version_bar({}), '')
 
     def test_failed_render_or_validation_preserves_previous_pdf(self):
         proof = self.root / 'proof.pdf'

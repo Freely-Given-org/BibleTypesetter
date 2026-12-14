@@ -23,7 +23,6 @@ class CollectionTests(unittest.TestCase):
             "    OET_APOCRYPHA_BOOK_ORDER = ['PS2', 'GES', 'LES', 'PSS']\n"
             "    OET_RV_DC_BOOK_LIST = ['PS2', 'GES', 'LES', 'LAO']\n"
             "    OET_LV_DC_BOOK_LIST = ['PS2', 'GES', 'PSS', 'LAO']\n"
-            "    OET_SOURCE_BOOK_ALIASES = {'ES1': 'GES', 'ES2': 'LES', 'DAG': 'DNG'}\n"
             '    OET_BOOK_ORDER = OET_OT_BOOK_ORDER + OET_APOCRYPHA_BOOK_ORDER + OET_NT_BOOK_ORDER\n'
             "    OET_BOOK_ORDER.insert(OET_BOOK_ORDER.index('COL')+1, 'LAO')\n")
         self.parser = argparse.ArgumentParser()
@@ -49,16 +48,16 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(self.select('DC', '--book-order', 'traditional').codes,
                          ['GES', 'LES', 'PS2', 'PSS', 'LAO'])
 
-    def test_explicit_books_aliases_and_invalid_combinations(self):
-        self.assertEqual(self.select('ES1', 'MRK').codes, ['GES', 'MRK'])
+    def test_explicit_books_and_invalid_combinations(self):
+        self.assertEqual(self.select('GES', 'MRK').codes, ['GES', 'MRK'])
         self.assertFalse(self.select('MRK').front)
         self.assertTrue(self.select('MRK', '--front-matter').front)
-        for args in [('ES1', 'GES'), ('OT', '--collection', 'NT'), ('MRK', '--collection', 'NT')]:
+        for args in [('GES', 'GES'), ('OT', '--collection', 'NT'), ('MRK', '--collection', 'NT')]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 self.select(*args)
 
     def test_settings_are_read_without_executing_python(self):
-        self.assertEqual(read_orders(self.settings)['OET_SOURCE_BOOK_ALIASES']['ES1'], 'GES')
+        self.assertEqual(read_orders(self.settings)['OET_RV_DC_BOOK_LIST'], ['PS2', 'GES', 'LES', 'LAO'])
         self.settings.write_text(self.settings.read_text().replace("['PS2', 'GES', 'LES', 'PSS']", "dangerous_function()"))
         with self.assertRaisesRegex(ValueError, 'unsupported book-order expression'):
             read_orders(self.settings)
@@ -146,13 +145,11 @@ class CollectionTests(unittest.TestCase):
         path.write_text(f'\\id {code}\n\\h {code}\n\\mt1 {code}\n{text}\n')
         return path
 
-    def test_source_alias_is_unique(self):
-        path = self.source('ES1', 'RV', '\\c 1\n\\v 1 Text.')
-        aliases = {'ES1': 'GES'}
-        self.assertEqual(source_path(self.root, 'RV', 'GES', aliases), path)
-        self.source('GES', 'RV', '\\c 1\n\\v 1 Duplicate.')
-        with self.assertRaisesRegex(ValueError, 'found 2'):
-            source_path(self.root, 'RV', 'GES', aliases)
+    def test_source_path_uses_bos_code_only(self):
+        path = self.source('GES', 'RV', '\\c 1\n\\v 1 Text.')
+        self.assertEqual(source_path(self.root, 'RV', 'GES'), path)
+        self.source('ES1', 'RV', '\\c 1\n\\v 1 Old alias filename.')
+        self.assertEqual(source_path(self.root, 'RV', 'GES'), path)
 
     def test_chapter_pairing_preserves_source_order_and_missing_versions(self):
         self.source('PSS', 'LV', '\\c 1\n\\v 2 Second.\n\\v 1 First.\n\\c 2\n\\v 1 Next.')

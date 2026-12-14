@@ -23,7 +23,7 @@ legend = ["Lighter type marks additions. Underscores join parts of a single sour
 
 [editions.OET]
 sides = ["rv", "lv"]
-label = "Parallel reading edition"
+label = "Parallel study edition"
 primary_column = "outside"
 primary_width = 0.53
 font_sizes = { rv = 10.4, lv = 9.4 }
@@ -87,7 +87,6 @@ dc = "OET_APOCRYPHA_BOOK_ORDER"
 sequence = "OET_BOOK_ORDER"
 dc_rv = "OET_RV_DC_BOOK_LIST"
 dc_lv = "OET_LV_DC_BOOK_LIST"
-aliases = "OET_SOURCE_BOOK_ALIASES"
 draft_version = "OET_VERSION_NUMBER_STRING"
 
 [batch]
@@ -104,13 +103,17 @@ group_labels = { OT = "Hebrew Scriptures (Old Testament)", NT = "The Messianic U
 
 [batch.download_page]
 enabled = true
-title = "Open English Translation downloads"
+title = "OET PDF library"
 stylesheets = ["../../BibleSite.css", "../../common.css"]
 script = "../../theme.js"
 logo_url = "../../oet-logo-wide.png"
 logo_href = "https://OpenEnglishTranslation.Bible"
 navigation = [{ label = "Open Bible Data Home", url = "../../index.htm#Top" }, { label = "About", url = "../../About.htm#Top" }, { label = "News", url = "../../News.htm#Top" }, { label = "OET Key", url = "../../OETKey.htm#Top" }]
-introduction = ["Download the Open English Translation in OET book order: choose the parallel Readers’ and Literal Versions, or the Readers’ Version alone with a full-width introduction and two-column Bible text.", "Print PDFs use black-and-white text and full web addresses, with B5, A4 and Letter paper choices. Online PDFs use B5 pages, colour and live links. All PDFs have clickable links. For printing, use actual size, double-sided, with long-edge binding.", "Deuterocanonical and other books include early drafts. In parallel editions, the versions are paired by chapter; their verses and lines do not necessarily correspond. Missing versions are identified in those PDFs. Readers’ Version downloads include only books available in that version."]
+introduction = ["This catalogue lists the Open English Translation PDF files hosted by Open Bible Data. Each edition is available as complete collections and separate books, arranged in OET book order. File sizes and page counts are shown alongside each download.", "OET pairs the Readers’ Version with the smaller Literal Version for reference. OET-RV contains the Readers’ Version alone, in two columns after the introduction. Choose B5, A4 or Letter for monochrome printing, or the colour B5 edition for screen reading. Every PDF includes live links; print editions also spell out web addresses. Print at actual size, double-sided, with long-edge binding.", "The deuterocanonical and other books are early drafts. Parallel PDFs match these books by chapter and identify unavailable versions; verses and lines may not correspond. The OET-RV catalogue lists only books with Readers’ Version text."]
+
+[batch.download_page.version_bar]
+source_file = "/srv/FreelyGiven/OpenBibleData/htmlPages/OET/index.htm"
+source_url = "https://Freely-Given.org/OBD/OET/index.htm"
 
 [preface]
 source_side = "rv"

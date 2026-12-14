@@ -12,7 +12,7 @@ import unicodedata
 
 import pdfplumber
 from typeset import USFMWriter, paired_book
-from oet_books import DC, read_orders
+from oet_books import DC
 from publication_config import default_profile, profile_arguments, load_profile
 
 
@@ -48,10 +48,7 @@ def audit(pdf_path, build_dir, oet_root=None, version=None, start_page=1, code='
     sizes = settings.get('font_sizes', {})
     body_sizes = {10.4, 9.8, 8.04, 7.35, 7.8, 12.0, *sizes.values()}
     body_sizes.update(round(n * .75, 2) for n in sizes.values())
-    keys = profile.data.get('books', {}).get('settings_keys', {})
-    settings = profile.settings_file
-    aliases = read_orders(settings, profile).get(keys.get('aliases'), {}) if settings and settings.is_file() else {}
-    book = paired_book(oet_root, code, version, aliases, chapter_pair=code in DC and paired, profile=profile)
+    book = paired_book(oet_root, code, version, chapter_pair=code in DC and paired, profile=profile)
     writer = USFMWriter()
     writer.book(book)
     expected = {}

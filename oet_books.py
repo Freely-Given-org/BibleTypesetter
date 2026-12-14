@@ -50,7 +50,7 @@ def read_orders(path=None, profile=None):
                 values[keys['sequence']].insert(*(evaluate(arg) for arg in call.args))
     if names - values.keys():
         raise ValueError(f'{path}: missing book-order settings: {sorted(names - values.keys())}')
-    for name in names - {keys.get('aliases')}:
+    for name in names:
         if len(values[name]) != len(set(values[name])):
             raise ValueError(f'{path}: duplicate book in {name}')
     version_key = keys.get('draft_version')
@@ -59,12 +59,11 @@ def read_orders(path=None, profile=None):
     return values
 
 
-def source_path(root, edition, code, aliases=None, required=True, profile=None):
+def source_path(root, edition, code, required=True, profile=None):
     profile = profile or default_profile()
     source = profile.source(edition)
-    identities = {code} | {alias for alias, canonical in (aliases or {}).items() if canonical == code}
-    candidates = sorted({p for identity in identities for pattern in source['patterns']
-                         for p in Path(root).glob(pattern.format(code=identity)) if p.is_file()})
+    candidates = sorted({p for pattern in source['patterns']
+                         for p in Path(root).glob(pattern.format(code=code)) if p.is_file()})
     if len(candidates) > 1 or (required and not candidates):
         raise ValueError(f'expected one {source["id"]} source for {code}, found {len(candidates)}')
     return candidates[0] if candidates else None
@@ -76,7 +75,6 @@ class Selection:
     collection: str | None
     order: str
     front: bool
-    aliases: dict
     dc: set
     draft_version: str | None = None
     collection_title: str | None = None
@@ -116,7 +114,6 @@ def select_books(args):
     keys = book_config.get('settings_keys', {})
     raw = read_orders(settings, profile) if settings and Path(settings).is_file() else {}
     config = {name: raw[key] for name, key in keys.items() if key in raw}
-    aliases = config.get('aliases', book_config.get('aliases', {}))
     dc = set(config.get('dc_rv', book_config.get('dc_rv', DC)) + config.get('dc_lv', book_config.get('dc_lv', DC)))
     order = args.book_order or (book_config.get('collection_order', 'traditional') if collection else 'given')
     custom_order = book_config.get('order_name', 'custom')
@@ -133,13 +130,13 @@ def select_books(args):
         if set(codes) != members:
             raise ValueError(f'{order} order omits selected books: {sorted(members - set(codes))}')
     else:
-        codes = [aliases.get(c, c) for c in codes or book_config.get('default', ['GEN'])]
+        codes = codes or book_config.get('default', ['GEN'])
         if args.book_order:
             if set(codes) - set(sequence):
                 raise ValueError('one or more selected books are absent from the chosen order')
             codes = sorted(codes, key=sequence.index)
     if any(len(c) != 3 or not c.isalnum() for c in codes) or len(set(codes)) != len(codes):
         raise ValueError('use distinct three-character book codes, e.g. MRK JN2')
-    return Selection(codes, collection, order, bool(collection or args.front_matter), aliases, dc,
+    return Selection(codes, collection, order, bool(collection or args.front_matter), dc,
                      config.get('draft_version', profile.publication.get('draft_version')),
                      book_config.get('collection_titles', {}).get(collection))

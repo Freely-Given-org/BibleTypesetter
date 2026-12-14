@@ -61,7 +61,8 @@ def clean(text, profile=None):
     text = re.sub(r"\\fig .*?\\fig\*", "", text)
     # OET's experimental discourse/highlight controls are not printed text.
     if settings.get('strip_discourse_markers', False):
-        text = re.sub(r"\\z(?:[1-4](?:hilite)?|r)(?:\*| ?)", "", text)
+        # \z0 (end of embedded poem), \z1..\z5 (sections), \zr (refrain), and their \zNhilite spans
+        text = re.sub(r"\\z[0-5r](?:hilite)?(?:\*| ?)", "", text)
     if settings.get('strip_addition_codes', False):
         text = ADD_CODES.sub(r"\1", text)
     for value in settings.get('remove_characters', []):
@@ -375,14 +376,14 @@ def mapped_lv_keys(code, rv, lv, profile=None):
     return result
 
 
-def paired_book(root, code, version=None, aliases=None, chapter_pair=False, profile=None):
+def paired_book(root, code, version=None, chapter_pair=False, profile=None):
     """Prepare one or two configured sources, matching primary sections."""
     profile = profile or default_profile()
     version = version or profile.version
     sides = profile.sides(version)
     editions = {}
     for side in sides:
-        path = source_path(root, side, code, aliases, required=not chapter_pair, profile=profile)
+        path = source_path(root, side, code, required=not chapter_pair, profile=profile)
         if path:
             editions[side] = read_edition(path, side, profile)
     if not editions:
@@ -472,7 +473,7 @@ def publication_front(root, selection, version, books, profile=None):
     active = False
     side = preface_settings.get('source_side', 'rv')
     peripheral = preface_settings.get('peripheral', 'Preface')
-    path = source_path(root, side, preface_settings['code'], selection.aliases, profile=profile)
+    path = source_path(root, side, preface_settings['code'], profile=profile)
     for number, line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(), 1):
         if not line.strip():
             continue
@@ -497,7 +498,7 @@ def selected_content(args, selection, credit=None, page_numbers=None):
     medium = getattr(args, 'medium', 'print')
     sides = profile.sides(args.version)
     chapter_groups = profile.data.get('alignment', {}).get('chapter_pair_groups', [])
-    books = [paired_book(args.oet_root, code, args.version, selection.aliases,
+    books = [paired_book(args.oet_root, code, args.version,
                          chapter_pair=len(sides) == 2 and 'DC' in chapter_groups and code in selection.dc,
                          profile=profile) for code in selection.codes]
     for book in books:

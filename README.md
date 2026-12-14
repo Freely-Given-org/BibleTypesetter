@@ -79,7 +79,7 @@ The publication templates can refer to other publication fields with
 The per-book reading URL uses `{code}`. `books.settings_keys` maps generic
 order/version fields to names in an external settings file; it is parsed as
 data without executing Python. A profile can instead supply `books.sequence`,
-`books.aliases`, `books.dc_rv`, `books.dc_lv` and `publication.draft_version`
+`books.dc_rv`, `books.dc_lv` and `publication.draft_version`
 directly, with traditional book order available independently.
 
 ### Linked logos
@@ -134,6 +134,13 @@ The PDFs, `manifest.json`, and an `index.htm` download page go directly into
 `https://Freely-Given.org/OBD/OET/Downloads/`. A small copy of the catalogue
 goes into the OET website's `src/data/oet-pdfs.json`; its Downloads page uses
 those external links, so no PDFs are included in the OET.Bible deployment.
+
+The two sites present the same files differently: OET.Bible uses reading and
+printing cards, while OBD keeps a compact file catalogue. The optional
+`[batch.download_page.version_bar]` copies the `wrkLst` navigation from its
+configured `source_file`, resolving links against `source_url`. The OET profile
+uses OBD's generated OET landing page, so the download page follows the site's
+existing translation names, ordering and navigation styles.
 
 The OET scripts makefile includes this batch in its default `ALL` target.
 Use `make PDF` there to build only the PDF downloads and their source
@@ -251,7 +258,7 @@ python3 SILE/typeset.py ALL --list-books
 ```
 
 `--book-order oet` is the collection default. It reads the ordering, DC
-membership and filename aliases directly from
+membership directly from
 `/srv/FreelyGiven/OpenBibleData/createPages/settings.py`; override that path
 with `--settings`. The settings are parsed without executing the website code.
 `traditional` uses English OT/NT order, with the KJV Apocrypha sequence followed
@@ -261,8 +268,8 @@ part of the DC selection, while `NT` contains the usual 27 books.
 
 The present sources supply 39 OT books, 27 NT books, 16 RV DC books and 17 LV
 DC books (18 distinct DC books in paired OET). `ALL` consequently contains
-84 books in OET, 82 in OET-RV, or 83 in OET-LV. Canonical `GES`, `LES` and
-`DNG` also accept source aliases `ES1`, `ES2` and `DAG`, without duplicating books.
+84 books in OET, 82 in OET-RV, or 83 in OET-LV. Books and source filenames use
+BOS book codes only (e.g. `GES`, `LES` and `DNG` for 1 Esdras, 2 Esdras and Greek Daniel).
 
 Paired DC output aligns **chapter starts only**, retaining each edition's
 verse numbering and text order. Each DC introduction carries a notice that

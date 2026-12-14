@@ -34,7 +34,7 @@ For a complete collection, use `OT`, `DC`, `NT` or `ALL` and
 verso, contents index, and the RV preface from FRT. Contents and preface start
 on right-hand pages. Add `--start-books-on-odd-pages` for right-hand starts for
 every book too (off by default). See [collection options and dependencies](../README.md#collections-and-book-order)
-for DC chapter pairing, missing versions, source aliases and verse mappings.
+for DC chapter pairing, missing versions and verse mappings.
 
 ```sh
 python3 SILE/typeset.py NT --book-order oet --build-dir /tmp/sile-nt -o OET-NT.pdf
