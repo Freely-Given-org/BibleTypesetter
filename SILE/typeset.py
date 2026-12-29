@@ -252,7 +252,7 @@ def read_edition(path, edition, profile=None):
                 continue
             if tag == "rem" and not chapter and "source table" in text and "Copyright" in text:
                 book.credit = text
-            if tag in {"id", "usfm", "ide", "rem", "toc1", "toc2", "toc3", "ie"} or tag.startswith("zalt_"): # e.g., \zalt_s1 additional headings
+            if tag in {"id", "usfm", "ide", "rem", "toc1", "toc2", "toc3", "ie"} or tag.startswith("zalt"): # e.g., \zalts1 additional headings
                 continue
             if tag == "h":
                 name = ET.Element('name')
