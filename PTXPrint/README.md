@@ -38,7 +38,7 @@ python3 PTXPrint/typeset.py JN2 PHM -o letters.pdf
 MRK is the default. The source checkout comes from `sources.root` in TOML; override it with
 `--source-root` (or the older `--oet-root` alias).
 PTXPrint is discovered at this machine's source checkout,
-`/srv/Programming/ExternalPrograms/SIL_LSDev/ptx2pdf`, as configured by `tools.ptxprint_root` in TOML, or at
+`/mnt/SSDs/Programming/ExternalPrograms/SIL_LSDev/ptx2pdf`, as configured by `tools.ptxprint_root` in TOML, or at
 `/usr/share/ptx2pdf` or `/usr/local/share/ptx2pdf`. Use `--ptxprint-root PATH`
 or `PTXPRINT_ROOT` elsewhere. `--xetex` / `XETEX_BIN` and `--xdvipdfmx` /
 `XDVIPDFMX_BIN` override the executables found on PATH.

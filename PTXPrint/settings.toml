@@ -4,4 +4,4 @@ extends = "../profiles/oet.toml"
 page_numbers = "outside"
 
 [tools]
-ptxprint_root = "/srv/Programming/ExternalPrograms/SIL_LSDev/ptx2pdf"
+ptxprint_root = "/mnt/SSDs/Programming/ExternalPrograms/SIL_LSDev/ptx2pdf"
