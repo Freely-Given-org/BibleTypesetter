@@ -26,7 +26,7 @@ from publication_config import default_profile, profile_arguments, resolve_argum
 OET = default_profile().source_root  # Compatibility for older callers.
 MARKER = re.compile(r"\\\+?(\w+)(\*| ?)")
 NOTES = re.compile(r"\\(f|x) (.*?)\\\1\*")
-INLINE = {"add", "wj", "nd", "em", "it", "bd", "bdit", "bk", "sig", "sup", "untr", "ior", "sc", "qs", "wh"}
+INLINE = {"add", "wj", "nd", "em", "it", "bd", "bdit", "bk", "sig", "sup", "zuntr", "ior", "sc", "qs", "wh"}
 ADD_CODES = re.compile(r"(\\\+?add )[-?+¿=<>≡&*@#%^≈!]+")
 PARAGRAPH = {"p", "m", "nb", "pi", "pi1", "pi2", "q1", "q2", "q3", "li1", "li2", "mi", "b", "pc", "qa", "sp", "d"}
 INTRO = {"is1", "is2", "ip", "iot", "io1", "io2", "im", "ili1"}
@@ -252,7 +252,7 @@ def read_edition(path, edition, profile=None):
                 continue
             if tag == "rem" and not chapter and "source table" in text and "Copyright" in text:
                 book.credit = text
-            if tag in {"id", "usfm", "ide", "rem", "toc1", "toc2", "toc3", "ie"}:
+            if tag in {"id", "usfm", "ide", "rem", "toc1", "toc2", "toc3", "ie"} or tag.startswith("zalt_"): # e.g., \zalt_s1 additional headings
                 continue
             if tag == "h":
                 name = ET.Element('name')

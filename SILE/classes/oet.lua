@@ -42,7 +42,7 @@ local function fragment (s, role, flags, href)
       if flags:find("nd") or flags:find("bd") then weight = 700 end
       if flags:find("em") or flags:find("it") or flags:find("bk") or flags:find("ior") then style = "italic" end
       if flags:find("add") then gray = 0.30 end
-      if flags:find("untr") then gray, size = 0.40, size * 0.82 end
+      if flags:find("zuntr") then gray, size = 0.40, size * 0.82 end
       if flags:find("sup") then rise, size = 3, size * 0.72 end
       if role == "call" then rise = 3.4 end
       if role == "verse" then rise = 1.0 end
@@ -50,7 +50,7 @@ local function fragment (s, role, flags, href)
       fonts[id] = { options = SILE.font.loadDefaults({
          family = family, size = size, weight = weight, style = style,
          language = flags:find("wh") and "he" or "en", direction = flags:find("wh") and "RTL" or "LTR", script = flags:find("wh") and "Hebr" or "Latn", features = flags:find("sc") and "-liga;-clig;+smcp" or "-liga;-clig",
-      }), gray = gray, rise = rise, strike = flags:find("untr") and size * 0.25 }
+      }), gray = gray, rise = rise, strike = flags:find("zuntr") and size * 0.25 }
       cache[id] = {}
    end
    if not cache[id][s] then
