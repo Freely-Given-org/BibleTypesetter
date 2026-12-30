@@ -12,7 +12,15 @@ NT = 'MAT MRK LUK JHN ACT ROM CO1 CO2 GAL EPH PHP COL TH1 TH2 TI1 TI2 TIT PHM HE
 # KJV Apocrypha sequence, using whole Greek Esther/Daniel where supplied;
 # remaining OET DC books follow it. This is an order, not a canon declaration.
 DC = 'GES LES TOB JDT ESG WIS SIR BAR LJE DNG PAZ SUS BEL MAN MA1 MA2 MA3 MA4 PS2 PSS ODE LAO'.split()
+# USFM book codes (used in \ref targets) that aren't just ours with the digit first, e.g., 1CO for CO1.
+USFM_CODES = {'EZK': 'EZE', 'NAM': 'NAH', 'JAS': 'JAM', 'JUD': 'JDE', '1ES': 'GES', 'DAG': 'DNG', 'S3Y': 'PAZ', 'ODA': 'ODE'}
 TITLES = {'OT': 'Old Testament', 'DC': 'Deuterocanonical books', 'NT': 'New Testament', 'ALL': 'The Bible with deuterocanonical books'}
+
+
+def usfm_book_code(code):
+    """Return our code for a USFM book code, or None if we don't have that book."""
+    code = USFM_CODES.get(code) or (code[1:] + code[0] if code[:1].isdigit() else code)
+    return code if code in OT + NT + DC else None
 
 
 def read_orders(path=None, profile=None):

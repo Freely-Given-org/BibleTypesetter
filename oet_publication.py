@@ -12,7 +12,7 @@ from publication_config import default_profile
 # Compatibility exports are read from TOML, never publication literals.
 PRINT_TITLE = default_profile().title
 TITLE = ' '.join(PRINT_TITLE.splitlines())
-PREPROCESSOR_VERSION = '1.1.0'
+PREPROCESSOR_VERSION = '1.2.0'
 COPYRIGHT = default_profile().publication.get('copyright', '')
 LICENCE = default_profile().publication.get('licence', '')
 SCREEN_COLOURS = default_profile().data.get('screen_colours', {})
@@ -45,6 +45,8 @@ def url_matches(text):
 def linked_runs(text, medium='print', attributes=None, base_url=None):
     attributes = dict(attributes or {})
     href = attributes.pop('href', None)
+    if attributes.pop('reference', None) and medium == 'print':
+        href = None  # The visible Bible reference is enough on paper, without its URL.
 
     def run(value, target=None):
         node = ET.Element('run', attributes)

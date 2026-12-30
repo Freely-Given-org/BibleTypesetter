@@ -110,7 +110,7 @@ into its build directory so retained builds are reproducible.
 Both drivers and the batch builder report `--script-version`; the shared
 `PREPROCESSOR_VERSION` in `oet_publication.py` also appears in PDF credits.
 Increment it whenever either toolchain changes. This layout and hyphenation
-update is v1.1.0.
+update is v1.1.0; v1.2.0 adds `\ref` fields, `\mi1`, and `\s1` in the preface.
 
 The OET parallel profile uses RV outside (53% width, 10.4/12.5 pt) and LV inside
 (47% width, 9.4/11.25 pt). Matched section starts take priority over exact LV

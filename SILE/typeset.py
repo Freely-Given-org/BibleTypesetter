@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from oet_books import selection_arguments, select_books, source_path, OT
+from oet_books import selection_arguments, select_books, source_path, usfm_book_code, OT
 from oet_publication import (PREPROCESSOR_VERSION, pdf_pages, merge_parts, require_poppler, default_pdf_filename,
                              draft_credit, copyright_paragraphs, book_version_labels,
                              toolchain_credit, output_arguments,
@@ -25,6 +25,8 @@ from oet_publication import (PREPROCESSOR_VERSION, pdf_pages, merge_parts, requi
 from publication_config import default_profile, profile_arguments, resolve_arguments
 OET = default_profile().source_root  # Compatibility for older callers.
 MARKER = re.compile(r"\\\+?(\w+)(\*| ?)")
+REFERENCE = re.compile(r"\\\+?ref ([^|\\]+)(?:\|([^\\]*))?\\\+?ref\*")  # e.g., \ref Genesis 9:1|GEN 9:1\ref*
+REFERENCE_TARGET = re.compile(r"([A-Z0-9]{3}) (\d+)(?::(\d+))?")  # Ranges link to their first verse
 NOTES = re.compile(r"\\(f|x) (.*?)\\\1\*")
 INLINE = {"add", "wj", "nd", "em", "it", "bd", "bdit", "bk", "sig", "sup", "zuntr", "ior", "sc", "qs", "wh"}
 ADD_CODES = re.compile(r"(\\\+?add )[-?+¿=<>≡&*@#%^≈!]+")
@@ -101,12 +103,28 @@ def inline(parent, text, edition=None, profile=None):
         links[marker] = href[1]
         return f'\\{marker} {label}\\{marker}*'
     text = re.sub(r'\\\+?jmp ([^|]+)\|([^\\]*)\\\+?jmp\*', jump, text)
+    references = set()
+    def reference(match):
+        label, attributes = match.groups()
+        location = re.search(r'loc="([^"]+)"', attributes or '')
+        target = REFERENCE_TARGET.match(location[1] if location else attributes or '')
+        code = target and usfm_book_code(target[1])
+        url = profile.reading_url(code) if code else ''
+        if not url:
+            return label
+        marker = 'zlink' + str(len(links))
+        links[marker] = f'{url.partition("#")[0]}#C{target[2]}V{target[3] or 1}'
+        references.add(marker)
+        return f'\\{marker} {label}\\{marker}*'
+    text = REFERENCE.sub(reference, text)
     stack = []
     def add_run(value):
         node = ET.SubElement(parent, 'run', style=' '.join(s for s in stack if s not in links))
         for s in stack:
             if s in links:
                 node.set('href', links[s])
+                if s in references:
+                    node.set('reference', '1')
         node.text = value
     pos = 0
     for marker in MARKER.finditer(text):
@@ -245,6 +263,8 @@ def read_edition(path, edition, profile=None):
             continue
         tag, _, text = line.strip().partition(" ")
         tag = tag.removeprefix("\\")
+        if tag == "mi1":  # The numbered form of the same marker
+            tag = "mi"
         try:
             if tag == 'id':
                 match = re.search(r'\b[vV]\d+(?:\.\d+)+(?:[-+][\w.-]+)?', text)
@@ -497,6 +517,7 @@ def publication_front(root, selection, version, books, profile=None):
                 break
             active = text.strip().lower() == peripheral.lower()
         elif active:
+            tag = {'s1': 'is1', 's2': 'is2'}.get(tag, tag)  # Same styles, whichever the preface uses
             if tag not in PARAGRAPH | INTRO | {'mt1', 'mt2', 'mt3'}:
                 raise ValueError(f'{path}:{number}: unsupported preface marker {tag}')
             node = ET.SubElement(preface, 'intro', kind=tag)

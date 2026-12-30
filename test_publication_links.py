@@ -41,6 +41,20 @@ class PublicationLinkTests(unittest.TestCase):
         print_runs = linked_runs('later', 'print', {'href': '#C12V3'}, reading_url('JHN'))
         self.assertEqual(print_runs[0].text, 'later (https://Freely-Given.org/OBD/OET/byDoc/JHN.htm#C12V3)')
 
+    def test_bible_references_link_on_screen_and_stay_short_in_print(self):
+        source = (r'See\f + \fr 1:1 \ft Cited in \ref 1 Corinthians 1:19|1CO 1:19\ref* and '
+                  r'\ref James 2|JAS 2\ref*, \ref Gen 9:1-3|loc="GEN 9:1-3"\ref*.\f* \ref Xyz 1:1|XYZ 1:1\ref*')
+        for medium in ('print', 'screen'):
+            node = ET.Element('block')
+            content(node, source, '1:1', 'RV')
+            link_publication(node, medium, reading_url('ISA'))
+            self.assertEqual(''.join(node.itertext()), 'SeeCited in 1 Corinthians 1:19 and James 2, Gen 9:1-3. Xyz 1:1')
+            self.assertIsNone(node.find('.//run[@reference]'))
+            base = 'https://Freely-Given.org/OBD/OET/byDoc/'
+            self.assertEqual([r.get('href') for r in node.findall('.//run[@href]')],
+                             [] if medium == 'print' else
+                             [base + 'CO1.htm#C1V19', base + 'JAM.htm#C2V1', base + 'GEN.htm#C9V1'])
+
     def test_lv_joins_do_not_corrupt_url_queries_or_destinations(self):
         node = ET.Element('block')
         content(node, 'some+word=part https://example.org/?a=b+c.', '1:1', 'LV')
