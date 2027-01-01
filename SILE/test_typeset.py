@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from typeset import newest_nix_sile, paired_book, paper_size, read_edition
+from typeset import newest_nix_sile, paired_book, paper_size, read_edition, text_direction
 
 
 class PaperSizeTests(unittest.TestCase):
@@ -33,6 +33,19 @@ class PaperSizeTests(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaises(argparse.ArgumentTypeError):
                     paper_size(value)
+
+
+class DirectionTests(unittest.TestCase):
+    def test_right_to_left(self):
+        for text in ("\\v 1 וַיְהִי דְּבַר־יְהוָה", "\\p\n\\v 1 \\w وصار|strong=\"H1961\" x-long-attribute=\"ignored\"\\w* قول",
+                     "\\v 1 یَاہوِہ کا کلام یُوناہؔ"):
+            with self.subTest(text=text):
+                self.assertEqual(text_direction(text), "rtl")
+
+    def test_left_to_right(self):
+        for text in ("", "1:5–7", "\\v 1 The word קֹהֶלֶת (Kohelet) is Hebrew", "\\v 1 耶和华对约拿说", "\\v 1 यहोवा का वचन"):
+            with self.subTest(text=text):
+                self.assertEqual(text_direction(text), "ltr")
 
 
 class VersionTests(unittest.TestCase):

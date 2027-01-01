@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import sys
+import unicodedata
 import json
 from functools import lru_cache
 import xml.etree.ElementTree as ET
@@ -87,7 +88,17 @@ def clean(text, profile=None):
     return text.replace("'", "’")
 
 
+def text_direction(text):
+    """Return 'rtl' if most of the letters are Hebrew, Arabic, Syriac, etc., otherwise 'ltr'."""
+    text = re.sub(r"\|[^\\\n]*|\\\+?[a-z0-9-]+\*?", "", text)
+    right_to_left = sum(unicodedata.bidirectional(character) in {"R", "AL"} for character in text if character.isalpha())
+    return "rtl" if right_to_left > sum(map(str.isalpha, text)) / 2 else "ltr"
+
+
 LV_JOINS = str.maketrans(default_profile().source('lv').get('text_replacements', {}))
+
+
+RIGHT_TO_LEFT = set()  # The sides whose current book is right-to-left (set by read_edition)
 
 
 def inline(parent, text, edition=None, profile=None):
@@ -155,7 +166,8 @@ def inline(parent, text, edition=None, profile=None):
             run.text = ''.join(pieces) + run.text[offset:].translate(translation)
     # A few translator notes contain Hebrew without an explicit \wh span.
     # Keep it intact and choose a font with Hebrew glyphs in both backends.
-    for run in list(parent):
+    # (In a right-to-left book, the SILE class does that and keeps the punctuation with the words.)
+    for run in list(parent) if edition not in RIGHT_TO_LEFT else ():
         if run.tag == 'run' and 'wh' not in run.get('style', '').split() and re.search('[\u0590-\u05ff]', run.text or ''):
             offset = list(parent).index(run)
             parent.remove(run)
@@ -216,6 +228,7 @@ class Edition:
     credit: str = ""
     source_version: str = ""
     set_release: str = ""
+    direction: str = "ltr"
     title: list = field(default_factory=list)
     intro: list = field(default_factory=list)
     blocks: list = field(default_factory=list)
@@ -258,7 +271,10 @@ def read_edition(path, edition, profile=None):
     pending = []
     chapter_label = None
     verse_chapters = set()
-    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+    contents = path.read_text(encoding="utf-8-sig")
+    book.direction = source.get("direction") or text_direction(contents)
+    (RIGHT_TO_LEFT.add if book.direction == "rtl" else RIGHT_TO_LEFT.discard)(edition)
+    for number, line in enumerate(contents.splitlines(), 1):
         if not line.strip():
             continue
         tag, _, text = line.strip().partition(" ")
@@ -305,7 +321,7 @@ def read_edition(path, edition, profile=None):
                     heading = ET.Element("heading")
                 else:
                     ET.SubElement(heading, "run").text = " · "
-                content(heading, text, "", edition)
+                content(heading, text, "", edition, profile)
                 continue
             if tag in {"r", "mr", "sr"} and heading is not None:
                 note = ET.SubElement(heading, "note", kind="Parallel", edition=source.get("note_label", source["id"]))
@@ -434,6 +450,8 @@ def paired_book(root, code, version=None, chapter_pair=False, profile=None):
     book = ET.Element("book", profile.renderer_attributes(version), code=code, name=primary.name, credit=credit)
     for side, edition in editions.items():
         book.set(side + '-source-version', edition.source_version)
+        if edition.direction == 'rtl':
+            book.set(side + '-direction', 'rtl')
         if edition.set_release:
             book.set(side + '-set-release', edition.set_release)
     for side, label in book_version_labels(book).items():
@@ -495,6 +513,8 @@ def publication_front(root, selection, version, books, profile=None):
     copyright_page = ET.SubElement(publication, 'copyright')
     for text in copyright_paragraphs(selection.draft_version, profile):
         ET.SubElement(ET.SubElement(copyright_page, 'intro', kind='ip'), 'run').text = text
+    for book in books:
+        publication.attrib.update({name: value for name, value in book.attrib.items() if name.endswith('-direction')})
     preface_settings = profile.data.get('preface', {})
     if preface_settings:
         ET.SubElement(publication, 'entry', code='FRT', name=preface_settings.get('label', 'Preface'), page='0')

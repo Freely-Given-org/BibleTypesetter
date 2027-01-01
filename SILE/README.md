@@ -15,7 +15,7 @@ another publication profile (`--layout-settings` remains an alias).
 Set `page_numbers = "centred"` to centre folios.
 See [publication profiles and logo settings](../README.md#publication-profiles).
 
-Use Python 3.11 or newer, SILE 0.15 with its HarfBuzz and libtexpdf backend, and the **Gentium Plus**, **Lato**, **DejaVu Sans** and **Ezra SIL** fonts. Ezra SIL preserves Hebrew in translator notes. The proof was built with SILE 0.15.13 (`d079569`). OT/Acts pairing additionally uses BibleOrgSys's verse mappings.
+Use Python 3.11 or newer, SILE 0.15 with its HarfBuzz and libtexpdf backend, and the **Gentium Plus**, **Lato**, **DejaVu Sans** and **Ezra SIL** fonts. Ezra SIL preserves Hebrew in translator notes. Other scripts use the fonts listed in `scripts` near the top of [classes/oet.lua](classes/oet.lua), mostly Noto fonts plus Amiri for Arabic; fonts that aren't installed are skipped, and characters missing from a font come from the next font in the list. The proof was built with SILE 0.15.13 (`d079569`). OT/Acts pairing additionally uses BibleOrgSys's verse mappings.
 
 From the BibleTypesetter repository root, with the OET repository checked out alongside it, run
 
@@ -92,3 +92,9 @@ The default output names for these single-version examples are `OET-RV-MRK.A4.pr
 The driver accepts all current OT, DC and NT sources. It reports unsupported markers or unresolved alignment with a source location where available. Collection builds isolate each book's SILE process and join its pages without rescaling. The print profile omits source-text illustrations and editorial comments, and uses one grayscale treatment for the ESFM addition categories.
 
 Run the paper-size and edition-selection regression checks with `python3 -B -m unittest discover -s SILE`.
+
+## Other scripts
+
+A book is set from right to left if most of its letters are Hebrew, Arabic, Syriac, etc., or if its source in the profile has `direction = "rtl"` (or `"ltr"` to prevent it). Right-to-left books are aligned on the right, with heading boxes on the left. Runs of left-to-right text and numbers inside them (and right-to-left words inside other books) are displayed in their own direction. Chinese and Japanese lines can break between characters. Scripts with tall letters or marks need larger `font_sizes` and `line_spacing` in the profile's edition, e.g., 12 and 18.5 points for Arabic.
+
+A footnote that is too long for the page continues at the bottom of the next page.
